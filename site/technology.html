@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore the architecture behind Job Spec Lens: Electron, local storage, SQLite, and local AI with Ollama.">
+  <meta name="theme-color" content="#19372e">
+  <title>Technology — Job Spec Lens</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="Job Spec Lens home"><span class="brand-icon" aria-hidden="true">J</span><span>job spec <strong>lens.</strong></span></a>
+      <nav aria-label="Main navigation">
+        <a href="index.html#features">What it does</a><a href="index.html#how-it-works">How it works</a><a href="index.html#privacy">Privacy</a><a href="technology.html" aria-current="page">Technology</a><a href="faq.html">FAQ</a>
+      </nav>
+      <a class="header-link" href="index.html#get-started">Get started <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="page-hero">
+      <div class="wrap page-hero-grid">
+        <div>
+          <p class="eyebrow"><span class="dot"></span> UNDER THE HOOD</p>
+          <h1>Built for a<br><em>local workflow.</em></h1>
+          <p class="page-intro">A closer look at how the desktop prototype stores information, talks to a local model, and keeps the applicant in control.</p>
+          <a class="text-link" href="#architecture">Explore the architecture <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="stack-card" aria-label="Technology stack">
+          <div class="setup-card-header"><span>THE STACK</span><span>LOCAL FIRST</span></div>
+          <div class="stack-row"><span>01</span><div><strong>Electron</strong><p>Desktop shell and isolated renderer</p></div><span class="stack-tag">DESKTOP</span></div>
+          <div class="stack-row"><span>02</span><div><strong>JavaScript + HTML + CSS</strong><p>Feature-based interface</p></div><span class="stack-tag">UI</span></div>
+          <div class="stack-row"><span>03</span><div><strong>SQLite + localStorage</strong><p>On-device workspace and jobs</p></div><span class="stack-tag">DATA</span></div>
+          <div class="stack-row"><span>04</span><div><strong>Ollama</strong><p>Local model requests, when asked</p></div><span class="stack-tag">AI</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tech-architecture" id="architecture">
+      <div class="wrap">
+        <div class="section-heading">
+          <div><p class="eyebrow">THE ARCHITECTURE</p><h2>Clear boundaries.<br><em>Fewer moving parts.</em></h2></div>
+          <p>The prototype separates the interface, desktop operations, and local storage.</p>
+        </div>
+        <ol class="architecture-flow">
+          <li><span class="flow-number">01</span><div><h3>Renderer</h3><p>HTML, CSS, and JavaScript present the profile, drafts, saved jobs, tracking, and insights. Feature modules keep the interface organized.</p></div><span class="flow-label">INTERFACE</span></li>
+          <li><span class="flow-number">02</span><div><h3>Electron main process</h3><p>A preload bridge exposes specific operations to the renderer. The app enables context isolation and renderer sandboxing, and disables Node integration in the renderer.</p></div><span class="flow-label">DESKTOP BRIDGE</span></li>
+          <li><span class="flow-number">03</span><div><h3>Local data and model</h3><p>Workspace data and saved jobs are stored separately. AI requests go to Ollama on <code>127.0.0.1:11434</code> only when requested.</p></div><span class="flow-label">ON DEVICE</span></li>
+        </ol>
+        <p class="fine-print">These boundaries reduce exposed renderer capabilities; they are not a guarantee of security. Protect your device and review the software you run locally.</p>
+      </div>
+    </section>
+
+    <section class="section data-section" id="data">
+      <div class="wrap">
+        <div class="section-heading">
+          <div><p class="eyebrow">DATA BY DESIGN</p><h2>Know where<br><em>the pieces live.</em></h2></div>
+          <p>There is no hosted AI provider configured by the app.</p>
+        </div>
+        <div class="data-grid">
+          <article class="data-card"><span class="feature-number">01 / WORKSPACE</span><h3>Browser localStorage</h3><p>The career profile, target positions, resume drafts, settings, and working posting live in Electron’s local browser storage.</p></article>
+          <article class="data-card"><span class="feature-number">02 / JOB LIBRARY</span><h3>SQLite</h3><p>Saved postings, extracted details, and application tracking are kept in a SQLite database in Electron’s user-data directory.</p></article>
+          <article class="data-card"><span class="feature-number">03 / PORTABILITY</span><h3>JSON + Markdown</h3><p>Export a JSON workspace backup or a Markdown resume. Importing a backup replaces the workspace and may replace the saved-job library.</p></article>
+        </div>
+        <div class="inline-notice"><span aria-hidden="true">◇</span><p><strong>Not app-encrypted.</strong> Local data and exported files are not encrypted by the app. Treat them like any document containing personal details.</p></div>
+      </div>
+    </section>
+
+    <section class="section ai-section" id="ai">
+      <div class="wrap">
+        <div class="section-heading">
+          <div><p class="eyebrow">LOCAL AI, ON REQUEST</p><h2>What goes to<br><em>the model?</em></h2></div>
+          <p>AI features require a running local Ollama server and an installed model. Model discovery sends no profile or job text.</p>
+        </div>
+        <div class="request-grid">
+          <article><span>01</span><h3>Suggest positions</h3><p>Career profile</p></article>
+          <article><span>02</span><h3>Generate a draft</h3><p>Career profile + selected target</p></article>
+          <article><span>03</span><h3>Extract job details</h3><p>Pasted job posting</p></article>
+          <article><span>04</span><h3>Compare targets</h3><p>Career profile + targets + posting</p></article>
+        </div>
+        <div class="ai-note">
+          <span class="ai-note-icon" aria-hidden="true">✳</span>
+          <div><h3>Evidence helps; review still matters.</h3><p>The app requests structured JSON and checks cited text against the supplied profile or posting. It also checks that dates and applicant-count values are quoted. Models can still miss context or misinterpret evidence. Confidence labels are subjective, not hiring probabilities.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section testing-section">
+      <div class="wrap testing-panel">
+        <div><p class="eyebrow light-eyebrow">BUILT TO BE INSPECTED</p><h2>Tests, examples,<br><em>and honest limits.</em></h2></div>
+        <div><p>The project includes unit tests for model validation, storage, analytics, settings, translations, and fictional examples. An Electron smoke test exercises the desktop workflow using synthetic data and mocked AI.</p><p>The example cases are fictional starting points, not human-reviewed ground truth or evidence of model accuracy.</p><a class="light-link" href="faq.html">Read the FAQ <span aria-hidden="true">→</span></a></div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner"><a class="brand footer-brand" href="index.html"><span class="brand-icon" aria-hidden="true">J</span><span>job spec <strong>lens.</strong></span></a><p>A local-first career workbench. Built for the many directions ahead.</p><div class="footer-links"><a href="technology.html" aria-current="page">Technology</a><a href="faq.html">FAQ</a><a href="#top">Back to top ↑</a></div></div>
+  </footer>
+</body>
+</html>

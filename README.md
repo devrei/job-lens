@@ -61,6 +61,8 @@ The renderer's `public/app.js` coordinates workspace state and feature modules: 
 
 To additionally check model discovery against a running local Ollama server with at least one installed model, run `TEST_OLLAMA_MODELS=1 npm run test:desktop`.
 
+The standalone website is in [`site/`](site/), with a landing page, technology overview, and FAQ. Open `site/index.html` to preview it or deploy that directory as a static site. It describes source setup because an installer is not yet available.
+
 ## Job-post sourcing
 
 This project intentionally does not scrape LinkedIn or other job sites. Users provide job-post text themselves; the app does not fetch postings or company information from a URL. Check applicable rights and terms before copying or sharing third-party content.

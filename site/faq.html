@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Answers about Job Spec Lens setup, Ollama, privacy, resume drafts, and application tracking.">
+  <meta name="theme-color" content="#19372e">
+  <title>Frequently asked questions — Job Spec Lens</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="Job Spec Lens home"><span class="brand-icon" aria-hidden="true">J</span><span>job spec <strong>lens.</strong></span></a>
+      <nav aria-label="Main navigation">
+        <a href="index.html#features">What it does</a><a href="index.html#how-it-works">How it works</a><a href="index.html#privacy">Privacy</a><a href="technology.html">Technology</a><a href="faq.html" aria-current="page">FAQ</a>
+      </nav>
+      <a class="header-link" href="index.html#get-started">Get started <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="page-hero faq-hero">
+      <div class="wrap faq-intro">
+        <p class="eyebrow"><span class="dot"></span> GOOD TO KNOW</p>
+        <h1>Questions?<br><em>Let’s talk details.</em></h1>
+        <p class="page-intro">The practical things to know before you make this workspace your own.</p>
+      </div>
+    </section>
+
+    <div class="section faq-content">
+      <div class="wrap faq-layout">
+        <aside class="faq-aside">
+          <p class="eyebrow">IN THIS GUIDE</p>
+          <a href="#getting-started">Getting started <span aria-hidden="true">↗</span></a>
+          <a href="#privacy-data">Privacy &amp; data <span aria-hidden="true">↗</span></a>
+          <a href="#using-the-app">Using the app <span aria-hidden="true">↗</span></a>
+          <div class="faq-aside-note"><span aria-hidden="true">✳</span><p>Looking for the technical details? Explore the <a href="technology.html">architecture</a>.</p></div>
+        </aside>
+        <div class="faq-groups">
+          <section class="faq-group" id="getting-started">
+            <p class="eyebrow">01 / THE BASICS</p>
+            <h2>Getting started</h2>
+            <details><summary>What is Job Spec Lens?</summary><div><p>A local-first desktop prototype for keeping one career profile, creating resume drafts for different target positions, comparing pasted job postings, and tracking your search.</p></div></details>
+            <details><summary>Can I download the app?</summary><div><p>There isn’t a packaged installer or public source link on this site yet. If you have a copy of the project, it can currently be <a href="index.html#get-started">run from source</a> with Node.js and npm. The prototype has been tested on macOS; other platforms have not been verified.</p></div></details>
+            <details><summary>Do I need Ollama?</summary><div><p><strong>All AI features require Ollama and an installed model.</strong> That includes position suggestions, resume generation, job-detail extraction, and target comparison. You can still enter a profile, write drafts, and track jobs manually without it.</p><p>See the <a href="index.html#get-started">setup steps</a> for installing and selecting a model.</p></div></details>
+          </section>
+          <section class="faq-group" id="privacy-data">
+            <p class="eyebrow">02 / YOUR INFORMATION</p>
+            <h2>Privacy &amp; data</h2>
+            <details><summary>Where is my information stored?</summary><div><p>The profile, drafts, and working posting are stored in Electron’s local browser storage. Saved jobs and tracking are stored in a SQLite database in the app’s user-data directory. <strong>Neither is encrypted by the app.</strong> Protect your device and any exports.</p></div></details>
+            <details><summary>What information is sent to Ollama?</summary><div><p>Only when you request an AI feature, the app sends the inputs for that feature to the local Ollama server: your profile for position suggestions, profile and target for drafts, posting for extraction, or profile, targets, and posting for comparison. Refreshing the model list sends no profile or job text.</p><p>Ollama, the installed model, and your machine are part of your trust boundary. Review their settings separately. See the <a href="technology.html#ai">data-flow details</a>.</p></div></details>
+            <details><summary>Can I back up or export my work?</summary><div><p>Yes. Export a resume as Markdown or export a JSON workspace backup that includes saved jobs. These files are not encrypted. Importing a backup replaces the current workspace and, if the backup contains saved jobs, the job library.</p></div></details>
+          </section>
+          <section class="faq-group" id="using-the-app">
+            <p class="eyebrow">03 / THE WORKFLOW</p>
+            <h2>Using the app</h2>
+            <details><summary>Does the app scrape job sites or apply for me?</summary><div><p>No. You paste job-post text and can save a URL for reference; the app does not fetch postings from that URL. It does not submit applications. You explicitly confirm when you have applied.</p></div></details>
+            <details><summary>Can I trust the AI’s suggestions?</summary><div><p>Review every suggestion, draft, interpretation, and quote. The app checks cited text against your inputs, but a real quote does not guarantee a correct interpretation. Match and confidence labels are subjective, not predictions of hiring success.</p></div></details>
+            <details><summary>What do analytics and the calendar show?</summary><div><p>They use your saved jobs, manually entered tracking dates, and saved AI extractions. Skill counts are based on extracted required skills; applicant counts are displayed individually, not summed. The calendar does not send reminders.</p></div></details>
+            <details><summary>Can I change the language and appearance?</summary><div><p>Yes. Settings include light and dark themes, independent date and number formats, and seven interface languages: English, Mexican Spanish, Filipino (Tagalog), Korean, Hindi, Simplified Chinese, and Japanese. UI translations are AI-generated and have not been professionally reviewed. You can optionally request that AI respond in the interface language; the model may not follow that request.</p></div></details>
+            <details><summary>Are the included examples real applicants?</summary><div><p>No. The bundled career profiles and postings are fictional. Their suggested evaluations are initial examples, not human-reviewed ground truth or proof of model accuracy.</p></div></details>
+          </section>
+        </div>
+      </div>
+    </div>
+    <section class="faq-next">
+      <div class="wrap faq-next-inner"><div><p class="eyebrow">READY TO EXPLORE?</p><h2>Your next step is yours.</h2></div><a class="button button-dark" href="index.html#get-started">See setup instructions <span aria-hidden="true">↗</span></a></div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner"><a class="brand footer-brand" href="index.html"><span class="brand-icon" aria-hidden="true">J</span><span>job spec <strong>lens.</strong></span></a><p>A local-first career workbench. Built for the many directions ahead.</p><div class="footer-links"><a href="technology.html">Technology</a><a href="faq.html" aria-current="page">FAQ</a><a href="#top">Back to top ↑</a></div></div>
+  </footer>
+</body>
+</html>
