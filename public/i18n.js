@@ -9,7 +9,7 @@ const I18n = (() => {
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     if (node.parentElement.closest('h1, script, style, textarea, #setting-language, #setting-date, #setting-number')) continue;
     const source = node.textContent.trim();
-    if (!source || /^[0-9 /]+$/.test(source) || source === 'Job Spec Lens' || source === 'J') continue;
+    if (!source || /^[0-9 /]+$/.test(source) || source === 'Job Lens' || source === 'J') continue;
     const original = node.textContent;
     textNodes.push({ node, source, before: original.match(/^\s*/)[0], after: original.match(/\s*$/)[0] });
   }

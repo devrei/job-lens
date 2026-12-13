@@ -7,5 +7,6 @@ node_modules/
 *.sqlite-*
 *.db
 *.db-*
+job-lens-backup*.json
 job-spec-lens-backup*.json
 resume.md

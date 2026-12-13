@@ -1,5 +1,6 @@
 'use strict';
 
+// Storage key from the app's earlier name; changing it would hide saved workspaces.
 const KEY = 'job-spec-lens.v1';
 const $ = (id) => document.getElementById(id);
 const emptyState = () => ({ version: 1, profile: '', targets: [], model: 'llama3.2', job: '', jobLabel: '', jobUrl: '', jobId: '', drafts: [], settings: { ...Settings.defaults } });
@@ -29,7 +30,7 @@ function validateState(value) {
       new Set(value.drafts.map((item) => item.id)).size !== value.drafts.length ||
       !isString(value.jobLabel ?? '', 200) || !isString(value.jobUrl ?? '', 2048) ||
       !isString(value.jobId ?? '', 100)) {
-    throw new Error('This is not a valid Job Spec Lens backup.');
+    throw new Error('This is not a valid Job Lens backup.');
   }
   return { ...value, jobLabel: value.jobLabel ?? '', jobUrl: value.jobUrl ?? '', jobId: value.jobId ?? '', settings: Settings.normalize(value.settings) };
 }

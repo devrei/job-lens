@@ -6,6 +6,13 @@ const { createJobsStore } = require('./jobs-store');
 const demoData = require('./data/fictional-cases.json');
 const MAX_FILE_BYTES = 20_000_000;
 
+// The app was called Job Spec Lens, and existing installs keep their profile,
+// drafts and jobs.sqlite in that folder. Keep using it, unless the data path was
+// already set elsewhere (the desktop smoke test points it at a temporary folder).
+if (app.getPath('userData') === path.join(app.getPath('appData'), app.getName())) {
+  app.setPath('userData', path.join(app.getPath('appData'), 'job-spec-lens'));
+}
+
 function createWindow() {
   const window = new BrowserWindow({
     width: 1240,
@@ -13,7 +20,7 @@ function createWindow() {
     minWidth: 850,
     minHeight: 650,
     backgroundColor: '#f5f4ef',
-    title: 'Job Spec Lens',
+    title: 'Job Lens',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -50,7 +57,7 @@ app.whenReady().then(() => {
     const backup = kind === 'backup';
     const result = await dialog.showSaveDialog({
       title: backup ? 'Export your workspace' : 'Export resume',
-      defaultPath: backup ? 'job-spec-lens-backup.json' : 'resume.md',
+      defaultPath: backup ? 'job-lens-backup.json' : 'resume.md',
       filters: [{ name: backup ? 'JSON' : 'Markdown', extensions: [backup ? 'json' : 'md'] }]
     });
     if (result.canceled || !result.filePath) return false;
@@ -88,8 +95,8 @@ app.whenReady().then(() => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
 }).catch((error) => {
-  console.error('Unable to start Job Spec Lens:', error);
-  dialog.showErrorBox('Unable to start Job Spec Lens', `The app could not open its local workspace: ${error.message}`);
+  console.error('Unable to start Job Lens:', error);
+  dialog.showErrorBox('Unable to start Job Lens', `The app could not open its local workspace: ${error.message}`);
   app.quit();
 });
 

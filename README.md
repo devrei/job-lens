@@ -1,4 +1,4 @@
-# Job Spec Lens
+# Job Lens
 
 A local-first Electron prototype for applicants pursuing more than one kind of role. Keep a career profile, create multiple editable Markdown resume drafts, and compare target positions against a job posting using a local Ollama model.
 

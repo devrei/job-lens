@@ -4,7 +4,7 @@ const os = require('node:os');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 
-const temporaryData = fs.mkdtempSync(path.join(os.tmpdir(), 'job-spec-lens-test-'));
+const temporaryData = fs.mkdtempSync(path.join(os.tmpdir(), 'job-lens-test-'));
 const backupPath = path.join(temporaryData, 'workspace-backup.json');
 app.setPath('userData', temporaryData);
 app.on('browser-window-created', (_event, window) => window.hide());
