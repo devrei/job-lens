@@ -86,7 +86,7 @@ app.whenReady().then(async () => {
     previousHidden: document.getElementById('profile-page').hidden
   })`);
   assert.equal(keyboardNavigation.active, 'H1', JSON.stringify(keyboardNavigation));
-  assert.match(keyboardNavigation.heading, /One story/);
+  assert.match(keyboardNavigation.heading, /Resume drafts/);
   assert.equal(keyboardNavigation.selected, 'page');
   assert.equal(keyboardNavigation.previousHidden, true);
   const removalFocus = await window.webContents.executeJavaScript(`(() => {
