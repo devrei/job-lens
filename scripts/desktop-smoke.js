@@ -77,6 +77,39 @@ app.whenReady().then(async () => {
     target: 'Software Engineer',
     draft: '# Synthetic resume'
   });
+  await window.webContents.executeJavaScript("document.querySelector('[data-page=\"resumes\"]').focus()");
+  await window.webContents.executeJavaScript('document.activeElement.click()');
+  const keyboardNavigation = await window.webContents.executeJavaScript(`({
+    active: document.activeElement.tagName,
+    heading: document.activeElement.textContent,
+    selected: document.querySelector('[data-page="resumes"]').getAttribute('aria-current'),
+    previousHidden: document.getElementById('profile-page').hidden
+  })`);
+  assert.equal(keyboardNavigation.active, 'H1', JSON.stringify(keyboardNavigation));
+  assert.match(keyboardNavigation.heading, /One story/);
+  assert.equal(keyboardNavigation.selected, 'page');
+  assert.equal(keyboardNavigation.previousHidden, true);
+  const removalFocus = await window.webContents.executeJavaScript(`(() => {
+    document.querySelector('[data-page="profile"]').click();
+    const input = document.getElementById('target-input');
+    input.value = 'Temporary target';
+    document.getElementById('target-form').requestSubmit();
+    const remove = document.querySelector('#target-list li:last-child button');
+    remove.focus();
+    remove.click();
+    return { label: document.activeElement.getAttribute('aria-label'), count: document.querySelectorAll('#target-list li').length };
+  })()`);
+  assert.deepEqual(removalFocus, { label: 'Remove Software Engineer', count: 1 });
+  window.webContents.setZoomFactor(2);
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  const zoomLayout = await window.webContents.executeJavaScript(`({
+    width: document.documentElement.clientWidth,
+    scrollWidth: document.documentElement.scrollWidth,
+    navigation: [...document.querySelectorAll('.nav')].every(button => button.getBoundingClientRect().width > 0)
+  })`);
+  assert.equal(zoomLayout.scrollWidth, zoomLayout.width);
+  assert.equal(zoomLayout.navigation, true);
+  window.webContents.setZoomFactor(1);
   const demo = await window.webContents.executeJavaScript(`(async () => {
     for (let attempt = 0; attempt < 100 && document.getElementById('load-demo').disabled; attempt++) {
       await new Promise((resolve) => setTimeout(resolve, 20));
@@ -110,32 +143,44 @@ app.whenReady().then(async () => {
       }
       if (button.disabled) throw new Error('Suggestion request did not complete');
     };
+    button.focus();
     button.click();
+    profile.focus();
     profile.value += ' Changed.';
     profile.dispatchEvent(new Event('input'));
     await wait();
     const staleMessage = document.getElementById('status').textContent;
     const staleCount = document.querySelectorAll('.suggestion').length;
+    const focusAfterMove = document.activeElement.id;
     profile.value = original;
     profile.dispatchEvent(new Event('input'));
+    button.focus();
     button.click();
     await wait();
+    const focusAfterRequest = document.activeElement.id;
     const rows = document.querySelectorAll('.suggestion');
     if (rows.length !== 2) throw new Error(document.getElementById('status').textContent);
     const duplicateDisabled = rows[0].querySelector('button').disabled;
+    rows[1].querySelector('button').focus();
     rows[1].querySelector('button').click();
     return {
       staleMessage,
       staleCount,
+      focusAfterMove,
+      focusAfterRequest,
       duplicateDisabled,
       addedDisabled: document.querySelectorAll('.suggestion')[1].querySelector('button').disabled,
+      focusAfterAdd: document.activeElement.id,
       targets: [...document.querySelectorAll('#target-list li span')].map((item) => item.textContent)
     };
   })()`);
   assert.match(suggestions.staleMessage, /changed while generating/);
   assert.equal(suggestions.staleCount, 0);
+  assert.equal(suggestions.focusAfterMove, 'profile');
+  assert.equal(suggestions.focusAfterRequest, 'suggest-targets');
   assert.equal(suggestions.duplicateDisabled, true);
   assert.equal(suggestions.addedDisabled, true);
+  assert.equal(suggestions.focusAfterAdd, 'suggest-targets');
   assert.deepEqual(suggestions.targets, ['Instructional Designer', 'Learning Facilitator', 'Workshop Facilitator']);
   window.webContents.reload();
   await new Promise((resolve) => window.webContents.once('did-finish-load', resolve));
@@ -238,6 +283,7 @@ app.whenReady().then(async () => {
   assert.match(loadedJob.analysis, /July 1/);
   assert.match(loadedJob.analysis, /25 applicants/);
   const tracking = await window.webContents.executeJavaScript(`(async () => {
+    document.querySelector('[data-page="compare"]').click();
     const form = document.getElementById('tracking-form');
     const wait = async () => {
       for (let attempt = 0; attempt < 100 && form.disabled; attempt++) await new Promise((resolve) => setTimeout(resolve, 20));
@@ -247,8 +293,10 @@ app.whenReady().then(async () => {
     document.getElementById('mark-applied').click();
     const canceled = (await window.desktop.listJobs())[0].tracking.status;
     window.confirm = () => true;
+    document.getElementById('mark-applied').focus();
     document.getElementById('mark-applied').click();
     await wait();
+    const appliedFocus = document.activeElement.id;
     const now = new Date();
     const prefix = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-';
     const fill = (id, value, event = 'input') => {
@@ -264,15 +312,28 @@ app.whenReady().then(async () => {
     document.getElementById('add-followup').click();
     fill('followup-date', prefix + '20');
     document.getElementById('add-followup').click();
+    const remove = document.querySelector('#followup-list li:first-child button');
+    remove.focus();
+    remove.click();
+    const followupFocus = document.activeElement.getAttribute('aria-label');
+    fill('followup-date', prefix + '10');
+    document.getElementById('add-followup').click();
+    const dateFormat = document.getElementById('tracking-date-format').textContent;
     document.getElementById('save-tracking').click();
     await wait();
     document.querySelector('[data-page="analytics"]').click();
     const analytics = document.getElementById('analytics-content').textContent;
     document.querySelector('[data-page="calendar"]').click();
     const events = [...document.querySelectorAll('.calendar-event')].map((item) => item.textContent);
-    return { canceled, tracking: (await window.desktop.listJobs())[0].tracking, analytics, events };
+    const eventLabels = [...document.querySelectorAll('.calendar-event')].map((item) => item.getAttribute('aria-label'));
+    document.querySelector('.calendar-event').click();
+    const jobFocus = document.activeElement.tagName;
+    return { canceled, appliedFocus, followupFocus, dateFormat, tracking: (await window.desktop.listJobs())[0].tracking, analytics, events, eventLabels, jobFocus };
   })()`);
   assert.equal(tracking.canceled, 'Saved');
+  assert.equal(tracking.appliedFocus, 'undo-applied');
+  assert.match(tracking.followupFocus, /Remove follow-up/);
+  assert.equal(tracking.dateFormat, 'Date format: YYYY-MM-DD');
   assert.equal(tracking.tracking.status, 'Interviewing');
   assert.equal(tracking.tracking.followUps.length, 2);
   assert.match(tracking.analytics, /Applications confirmed/);
@@ -282,6 +343,8 @@ app.whenReady().then(async () => {
   assert.equal(tracking.events.filter((item) => item.startsWith('Follow-up:')).length, 2);
   assert.equal(tracking.events.filter((item) => item.startsWith('Posted:')).length, 1);
   assert.equal(tracking.events.filter((item) => item.startsWith('Deadline:')).length, 1);
+  assert.ok(tracking.eventLabels.every((label) => /^\d{4}-\d{2}-\d{2} · /.test(label)));
+  assert.equal(tracking.jobFocus, 'H1');
   await window.webContents.executeJavaScript(`(async () => {
     document.getElementById('backup').click();
     for (let attempt = 0; attempt < 100 && !document.getElementById('status').textContent.includes('Backup exported'); attempt++) {
@@ -436,8 +499,8 @@ app.whenReady().then(async () => {
   app.quit();
 }).catch((error) => {
   console.error(error);
-  process.exitCode = 1;
-  app.quit();
+  fs.rmSync(temporaryData, { recursive: true, force: true });
+  app.exit(1);
 });
 
 app.on('will-quit', () => fs.rmSync(temporaryData, { recursive: true, force: true }));

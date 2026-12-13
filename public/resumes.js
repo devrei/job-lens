@@ -83,11 +83,13 @@ function createResumeView({ $, getState, getRevision, isBusy, setBusy, aiLanguag
   $('delete-draft').addEventListener('click', () => {
     const draft = currentDraft();
     if (!draft || !confirm(t('Delete "{name}"? This cannot be undone.', { name: draft.name || t('Untitled') }))) return;
+    const hadFocus = document.activeElement === $('delete-draft');
     const state = getState();
     state.drafts = state.drafts.filter((item) => item.id !== draft.id);
     selectedDraft = '';
     const saved = persist();
     renderDrafts();
+    if (hadFocus && $('delete-draft').disabled) $('draft-select').focus();
     if (saved) notify('Draft deleted.');
   });
 

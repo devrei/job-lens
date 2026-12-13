@@ -1,7 +1,7 @@
 'use strict';
 
 function createTrackingView({ $, getState, getRevision, isLocked, isJobBusy, setJobBusy, getJobs, setJobs,
-  refreshSavedJobs, renderAnalytics, renderCalendar, t, notify, formatDate, makeElement, errorMessage }) {
+  refreshSavedJobs, renderAnalytics, renderCalendar, t, notify, formatDate, makeElement, errorMessage, restoreFocusIfLost }) {
   let trackingDraft = null;
   let trackingJobId = '';
   let dateEdits = { appliedOn: '', postedOn: '', deadlineOn: '' };
@@ -64,8 +64,14 @@ function createTrackingView({ $, getState, getRevision, isLocked, isJobBusy, set
       remove.type = 'button';
       remove.setAttribute('aria-label', t('Remove follow-up {date}', { date: formatDate(date) }));
       remove.addEventListener('click', () => {
+        const hadFocus = document.activeElement === remove;
+        const index = [...$('followup-list').querySelectorAll('button')].indexOf(remove);
         trackingDraft.followUps = trackingDraft.followUps.filter((item) => item !== date);
         renderTracking();
+        if (hadFocus) {
+          const buttons = $('followup-list').querySelectorAll('button');
+          (buttons[Math.min(index, buttons.length - 1)] || $('followup-date')).focus();
+        }
       });
       row.append(makeElement('span', formatDate(date)), remove);
       $('followup-list').append(row);
@@ -99,6 +105,7 @@ function createTrackingView({ $, getState, getRevision, isLocked, isJobBusy, set
     if (!getState().jobId) return notify('Save or load a job first.', true);
     const id = getState().jobId;
     const revision = getRevision();
+    const focused = $('tracking-form').contains(document.activeElement) ? document.activeElement : null;
     setJobBusy(true);
     $('tracking-form').disabled = true;
     let saved = false;
@@ -116,6 +123,10 @@ function createTrackingView({ $, getState, getRevision, isLocked, isJobBusy, set
     } finally {
       setJobBusy(false);
       renderTracking();
+      if (focused) {
+        const destination = focused.hidden ? (focused.id === 'mark-applied' ? $('undo-applied') : $('mark-applied')) : focused;
+        restoreFocusIfLost(destination, focused);
+      }
     }
   }
 

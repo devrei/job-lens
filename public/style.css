@@ -4,7 +4,7 @@ body { margin: 0; }
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; opacity: .48; }
-button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #87b8a4; outline-offset: 2px; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, h1:focus-visible { outline: 3px solid #315d47; outline-offset: 3px; }
 .shell { display: grid; grid-template-columns: 238px 1fr; min-height: 100vh; }
 .sidebar { background: #1d312a; color: #e8eee8; padding: 28px 20px; display: flex; flex-direction: column; }
 .brand { display: flex; gap: 11px; align-items: center; font-weight: 700; font-size: 16px; }
@@ -14,6 +14,7 @@ nav { display: grid; gap: 6px; margin-top: 55px; }
 .nav { border: 0; background: transparent; color: #b6c7bc; text-align: left; padding: 13px 12px; border-radius: 8px; }
 .nav span { font-size: 11px; margin-right: 12px; color: #91aa9c; }
 .nav:hover, .nav.active { background: #395247; color: white; }
+.sidebar :focus-visible { outline-color: #d3e2cc; }
 .privacy { margin-top: auto; border-top: 1px solid #4b6257; padding: 22px 4px 0; font-size: 12px; color: #b4c6bb; line-height: 1.5; }
 .privacy strong { color: #edf4ed; }
 main { min-width: 0; }
@@ -36,7 +37,7 @@ label { display: block; font-size: 12px; font-weight: 700; margin: 16px 0 8px; }
 input, select, textarea { width: 100%; background: #fbfcfa; color: #24302a; border: 1px solid #d6ddd4; border-radius: 7px; padding: 11px 12px; }
 textarea { resize: vertical; line-height: 1.55; }
 input::placeholder, textarea::placeholder { color: #9aa59c; }
-.hint, .card p.hint { color: #829087; font-size: 12px; margin-top: 9px; line-height: 1.5; }
+.hint, .card p.hint { color: #53685a; font-size: 12px; margin-top: 9px; line-height: 1.5; }
 .inline-form, .actions { display: flex; gap: 10px; align-items: center; }
 .inline-form input, .inline-form select { flex: 1; min-width: 0; }
 .primary, .secondary { border-radius: 7px; padding: 11px 15px; font-weight: 650; font-size: 13px; white-space: nowrap; }
@@ -109,3 +110,20 @@ input::placeholder, textarea::placeholder { color: #9aa59c; }
 [data-theme="dark"] .target-list li, [data-theme="dark"] .suggestion, [data-theme="dark"] .analytics-list li { border-color: #405145; }
 [data-theme="dark"] #status:not(:empty) { background: #304c36; color: #e4f9e6; }
 [data-theme="dark"] #status.error { background: #5b2b28; color: #ffe2dc; }
+[data-theme="dark"] :focus-visible { outline-color: #b7e5c1; }
+@media (max-width: 760px) {
+  .shell { display: block; }
+  .sidebar { padding: 20px; }
+  nav { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 20px; }
+  .nav { padding: 9px; }
+  .privacy { margin-top: 16px; padding-top: 12px; }
+  .privacy p { margin-bottom: 0; }
+  .topbar { height: auto; min-height: 70px; flex-wrap: wrap; gap: 12px; padding: 16px 20px; }
+  .page { padding: 36px 20px 60px; }
+  .app-footer { padding-inline: 20px; }
+  #status { margin-inline: 20px; }
+  .inline-form { flex-wrap: wrap; }
+  .inline-form input, .inline-form select { flex-basis: 200px; }
+  .compact { grid-template-columns: 1fr; }
+  .analytics-stats { grid-template-columns: 1fr; }
+}

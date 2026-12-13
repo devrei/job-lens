@@ -23,12 +23,12 @@
     <aside class="sidebar">
       <div class="brand"><span class="brand-mark">J</span><span>Job Spec Lens<small>YOUR CAREER WORKBENCH</small></span></div>
       <nav aria-label="Workspace">
-        <button class="nav active" data-page="profile" aria-current="page"><span>01</span> Career profile</button>
-        <button class="nav" data-page="resumes"><span>02</span> Resume drafts</button>
-        <button class="nav" data-page="compare"><span>03</span> Compare a job</button>
-        <button class="nav" data-page="analytics"><span>04</span> Analytics</button>
-        <button class="nav" data-page="calendar"><span>05</span> Calendar</button>
-        <button class="nav" data-page="settings"><span>06</span> Settings</button>
+        <button class="nav active" data-page="profile" aria-controls="profile-page" aria-current="page"><span aria-hidden="true">01</span> Career profile</button>
+        <button class="nav" data-page="resumes" aria-controls="resumes-page"><span aria-hidden="true">02</span> Resume drafts</button>
+        <button class="nav" data-page="compare" aria-controls="compare-page"><span aria-hidden="true">03</span> Compare a job</button>
+        <button class="nav" data-page="analytics" aria-controls="analytics-page"><span aria-hidden="true">04</span> Analytics</button>
+        <button class="nav" data-page="calendar" aria-controls="calendar-page"><span aria-hidden="true">05</span> Calendar</button>
+        <button class="nav" data-page="settings" aria-controls="settings-page"><span aria-hidden="true">06</span> Settings</button>
       </nav>
       <div class="privacy"><strong>Private by design</strong><p>Your workspace stays on this device. AI requests go only to your local Ollama server.</p></div>
     </aside>
@@ -48,8 +48,8 @@
         <div class="card">
           <div class="card-heading"><div><h2>Career profile</h2><p>Include roles, dates, accomplishments, skills, education, and contact details if you want them on drafts.</p></div><span class="badge">SAVED LOCALLY</span></div>
           <label for="profile">Your experience and details</label>
-          <textarea id="profile" rows="13" maxlength="50000" placeholder="Example:&#10;Alex Morgan · alex@example.com&#10;Software Engineer, Acme (2021–2024)&#10;Built a customer dashboard with React and TypeScript..."></textarea>
-          <p class="hint">Be specific and factual. The model only knows what you provide here.</p>
+          <textarea id="profile" rows="13" maxlength="50000" aria-describedby="profile-hint" placeholder="Example:&#10;Alex Morgan · alex@example.com&#10;Software Engineer, Acme (2021–2024)&#10;Built a customer dashboard with React and TypeScript..."></textarea>
+          <p id="profile-hint" class="hint">Be specific and factual. The model only knows what you provide here.</p>
         </div>
         <div class="card">
           <div class="card-heading"><div><h2>Target positions</h2><p>Add roles yourself or ask local AI for ideas based on your career profile.</p></div><span id="target-count" class="badge">0 / 12</span></div>
@@ -60,7 +60,7 @@
           </form>
           <ul id="target-list" class="target-list"></ul>
           <div class="actions"><button id="suggest-targets" type="button" class="secondary">Suggest positions with local AI</button><span class="hint">Sends your profile to local Ollama. You choose which suggestions to add.</span></div>
-          <div id="suggestions" aria-live="polite"></div>
+          <div id="suggestions"></div>
         </div>
         <div class="card compact">
           <div><h2>Local AI model</h2><p>Run Ollama separately and choose one of your installed models, or enter its name manually.</p></div>
@@ -114,19 +114,20 @@
           <div class="card-heading"><div><h2>Application tracking</h2><p id="tracking-job-name">Save or load a job to track it.</p></div></div>
           <fieldset id="tracking-form" class="tracking-form" disabled>
             <p id="tracking-summary"></p>
+            <span id="tracking-date-format" class="sr-only"></span>
             <div class="actions"><button id="mark-applied" class="secondary" type="button">I applied</button><button id="undo-applied" class="link-button danger" type="button" hidden>Undo application confirmation</button></div>
             <div id="applied-fields" hidden>
               <label for="tracking-status">Application status</label>
               <select id="tracking-status"><option value="Applied">Applied</option><option value="Interviewing">Interviewing</option><option value="Offer">Offer</option><option value="Rejected">Rejected</option><option value="Withdrawn">Withdrawn</option></select>
-              <label for="applied-date">Application date (optional)</label><input id="applied-date" type="text" inputmode="numeric" maxlength="10">
+              <label for="applied-date">Application date (optional)</label><input id="applied-date" type="text" inputmode="numeric" maxlength="10" aria-describedby="tracking-date-format">
             </div>
             <div class="date-fields">
-              <div><label for="posted-date">Posting date</label><input id="posted-date" type="text" inputmode="numeric" maxlength="10"></div>
-              <div><label for="deadline-date">Application deadline</label><input id="deadline-date" type="text" inputmode="numeric" maxlength="10"></div>
+              <div><label for="posted-date">Posting date</label><input id="posted-date" type="text" inputmode="numeric" maxlength="10" aria-describedby="tracking-date-format"></div>
+              <div><label for="deadline-date">Application deadline</label><input id="deadline-date" type="text" inputmode="numeric" maxlength="10" aria-describedby="tracking-date-format"></div>
             </div>
             <p class="hint">Enter or confirm dates yourself for the calendar. Dates in the AI extraction are not converted automatically.</p>
             <label for="followup-date">Follow-up dates</label>
-            <div class="inline-form"><input id="followup-date" type="text" inputmode="numeric" maxlength="10"><button id="add-followup" class="secondary" type="button">Add date</button></div>
+            <div class="inline-form"><input id="followup-date" type="text" inputmode="numeric" maxlength="10" aria-describedby="tracking-date-format"><button id="add-followup" class="secondary" type="button">Add date</button></div>
             <ul id="followup-list" class="target-list"></ul>
             <div class="actions"><button id="save-tracking" class="secondary" type="button">Save tracking</button><span class="hint">Date and status edits are saved separately from the posting.</span></div>
           </fieldset>
@@ -141,10 +142,10 @@
           <textarea id="job" rows="12" maxlength="50000" placeholder="Paste a job posting here..."></textarea>
           <div class="actions"><button id="save-job" class="secondary" type="button">Save job</button><button id="analyze-job" class="primary" type="button">Extract job details with local AI</button></div>
           <p class="hint">Extraction sends only the pasted text to local Ollama. Save again after extracting to keep the analysis. Job edits do not change a saved job until you save.</p>
-          <div id="job-analysis" aria-live="polite"></div>
+          <div id="job-analysis"></div>
           <div class="actions"><button id="compare" class="primary">Compare target positions</button><span class="hint">Sends the posting, profile, and target names to local Ollama.</span></div>
         </div>
-        <div id="results" aria-live="polite"></div>
+        <div id="results"></div>
       </section>
       <section id="analytics-page" class="page" hidden>
         <div class="eyebrow">YOUR JOB SEARCH</div>

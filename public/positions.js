@@ -17,11 +17,17 @@ function createPositionsView({ $, getState, getRevision, isBusy, isLocked, setBu
       remove.textContent = t('Remove');
       remove.setAttribute('aria-label', t('Remove {name}', { name: target }));
       remove.addEventListener('click', () => {
+        const hadFocus = document.activeElement === remove;
+        const index = [...$('target-list').querySelectorAll('button')].indexOf(remove);
         const current = getState();
         current.targets = current.targets.filter((item) => item !== target);
         persist();
         clearResults();
         renderTargets();
+        if (hadFocus) {
+          const buttons = $('target-list').querySelectorAll('button');
+          (buttons[Math.min(index, buttons.length - 1)] || $('target-input')).focus();
+        }
       });
       row.append(title, remove);
       $('target-list').append(row);
@@ -54,12 +60,20 @@ function createPositionsView({ $, getState, getRevision, isBusy, isLocked, setBu
       add.disabled = exists || targets.length >= 12 || isLocked();
       add.setAttribute('aria-label', t('Add {name}', { name: suggestion.title }));
       add.addEventListener('click', () => {
+        const hadFocus = document.activeElement === add;
+        const index = [...container.querySelectorAll('button')].indexOf(add);
         const currentTargets = getState().targets;
         if (currentTargets.length >= 12 || currentTargets.some((target) => target.toLocaleLowerCase() === suggestion.title.toLocaleLowerCase())) return;
         currentTargets.push(suggestion.title);
         const saved = persist();
         clearResults();
         renderTargets();
+        if (hadFocus) {
+          const buttons = [...container.querySelectorAll('button')];
+          (buttons.slice(index + 1).find((button) => !button.disabled) ||
+            buttons.slice(0, index).reverse().find((button) => !button.disabled) ||
+            $('suggest-targets')).focus();
+        }
         if (saved) notify('Target position added.');
       });
       row.append(info, add);

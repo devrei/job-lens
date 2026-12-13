@@ -78,6 +78,7 @@ function createInsightsView({ $, getJobs, getLanguage, t, formatDate, formatNumb
       for (const event of events.filter((item) => item.date === date)) {
         const link = jobLink(event.jobId, `${t(event.type)}: ${event.label}`);
         link.className = 'calendar-event';
+        link.setAttribute('aria-label', `${formatDate(date)} · ${t(event.type)}: ${event.label}`);
         cell.append(link);
       }
       grid.append(cell);

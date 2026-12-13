@@ -1,7 +1,7 @@
 'use strict';
 
 function createJobsView({ $, getState, getRevision, advanceRevision, isBusy, isLocked, setBusy, aiLanguage,
-  getTracking, refreshInsights, t, notify, persist, selectOptions, formatDateTime, makeElement, errorMessage, clearResults }) {
+  getTracking, refreshInsights, t, notify, persist, selectOptions, formatDateTime, makeElement, errorMessage, clearResults, restoreFocusIfLost }) {
   let savedJobs = [];
   let jobAnalysis = null;
   let jobBusy = false;
@@ -116,6 +116,7 @@ function createJobsView({ $, getState, getRevision, advanceRevision, isBusy, isL
     jobBusy = true;
     const input = { id: state.jobId || null, label: state.jobLabel.trim(), url: state.jobUrl.trim(), text: state.job, analysis: jobAnalysis };
     const revision = getRevision();
+    const focused = document.activeElement === $('save-job') ? $('save-job') : null;
     $('save-job').disabled = true;
     let savedToLibrary = false;
     try {
@@ -135,7 +136,7 @@ function createJobsView({ $, getState, getRevision, advanceRevision, isBusy, isL
       getTracking().renderTracking();
       if (workspaceSaved) notify(changed ? 'Job saved, but newer edits are not yet saved to the library.' : 'Job saved locally. Save again after further changes.');
     } catch (error) { notify(t(savedToLibrary ? 'Job was saved, but the library could not be refreshed: {error}' : 'Could not save job: {error}', { error: errorMessage(error) }), true); }
-    finally { jobBusy = false; $('save-job').disabled = isLocked(); getTracking().renderTracking(); }
+    finally { jobBusy = false; $('save-job').disabled = isLocked(); getTracking().renderTracking(); restoreFocusIfLost(focused); }
   });
 
   $('load-job').addEventListener('click', () => {

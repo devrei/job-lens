@@ -11,6 +11,7 @@ let workspaceLocked = false;
 let demoData = null;
 let installedModels = [];
 let modelListLoaded = false;
+let busyFocus = null;
 
 function isString(value, max) {
   return typeof value === 'string' && value.length <= max;
@@ -107,12 +108,20 @@ function errorMessage(error) {
   return error?.message || String(error);
 }
 
+function restoreFocusIfLost(destination, previous = destination) {
+  if (destination && destination.isConnected && !destination.disabled && !destination.closest('[hidden]') &&
+      (document.activeElement === document.body || document.activeElement === previous)) destination.focus();
+}
+
 function setBusy(value) {
   busy = value;
-  $('generate').disabled = value;
-  $('compare').disabled = value;
-  $('suggest-targets').disabled = value;
-  $('analyze-job').disabled = value;
+  const controls = ['generate', 'compare', 'suggest-targets', 'analyze-job'].map($);
+  if (value) busyFocus = controls.includes(document.activeElement) ? document.activeElement : null;
+  controls.forEach((element) => { element.disabled = value; });
+  if (!value) {
+    restoreFocusIfLost(busyFocus);
+    busyFocus = null;
+  }
 }
 
 function makeElement(tag, text, className) {
@@ -143,7 +152,7 @@ const jobs = createJobsView({
   $, getState: () => state, getRevision: () => workspaceRevision, advanceRevision: () => { workspaceRevision++; },
   isBusy: () => busy, isLocked: () => workspaceLocked, setBusy, aiLanguage,
   getTracking: () => tracking, refreshInsights: () => { renderAnalytics(); renderCalendar(); },
-  t, notify, persist, selectOptions, formatDateTime, makeElement, errorMessage, clearResults
+  t, notify, persist, selectOptions, formatDateTime, makeElement, errorMessage, clearResults, restoreFocusIfLost
 });
 
 const tracking = createTrackingView({
@@ -151,7 +160,7 @@ const tracking = createTrackingView({
   isJobBusy: jobs.isJobBusy, setJobBusy: jobs.setJobBusy,
   getJobs: jobs.getJobs, setJobs: jobs.setJobs,
   refreshSavedJobs: jobs.refreshSavedJobs, renderAnalytics: () => renderAnalytics(), renderCalendar: () => renderCalendar(),
-  t, notify, formatDate, makeElement, errorMessage
+  t, notify, formatDate, makeElement, errorMessage, restoreFocusIfLost
 });
 
 function applySettings() {
@@ -167,6 +176,7 @@ function applySettings() {
   for (const id of ['applied-date', 'posted-date', 'deadline-date', 'followup-date']) {
     $(id).placeholder = Settings.datePatterns[state.settings.dateFormat];
   }
+  $('tracking-date-format').textContent = `${t('Date format')}: ${Settings.datePatterns[state.settings.dateFormat]}`;
   const active = document.querySelector('.nav.active');
   if (active) $('page-name').textContent = active.textContent.replace(/^\d+\s*/, '').toUpperCase();
 }
@@ -210,14 +220,21 @@ const { renderAnalytics, renderCalendar } = createInsightsView({
 
 document.querySelectorAll('.nav').forEach((button) => {
   button.addEventListener('click', () => {
+    const page = $(`${button.dataset.page}-page`);
+    const changed = page.hidden;
     document.querySelectorAll('.nav').forEach((item) => {
       item.classList.toggle('active', item === button);
       if (item === button) item.setAttribute('aria-current', 'page');
       else item.removeAttribute('aria-current');
     });
-    document.querySelectorAll('.page').forEach((page) => { page.hidden = page.id !== `${button.dataset.page}-page`; });
+    document.querySelectorAll('.page').forEach((item) => { item.hidden = item !== page; });
     $('page-name').textContent = button.textContent.replace(/^\d+\s*/, '').toUpperCase();
     notify('');
+    if (changed) {
+      const heading = page.querySelector('h1');
+      heading.tabIndex = -1;
+      heading.focus();
+    }
   });
 });
 
@@ -234,6 +251,7 @@ for (const field of ['profile', 'model', 'job', 'jobLabel', 'jobUrl']) {
 }
 
 $('refresh-models').addEventListener('click', async () => {
+  const focused = document.activeElement === $('refresh-models') ? $('refresh-models') : null;
   $('refresh-models').disabled = true;
   notify('Looking for installed Ollama models…');
   try {
@@ -252,6 +270,7 @@ $('refresh-models').addEventListener('click', async () => {
     notify(t('Could not list models: {error}', { error: errorMessage(error) }), true);
   } finally {
     $('refresh-models').disabled = workspaceLocked;
+    restoreFocusIfLost(focused);
   }
 });
 
@@ -292,6 +311,7 @@ $('backup').addEventListener('click', async () => {
 $('import').addEventListener('click', async () => {
   if (busy || jobs.isJobBusy()) return notify('Wait for the current operation to finish before importing.', true);
   if (!confirm(t('Importing replaces your workspace and, if the backup contains saved jobs, your job library. Export a backup first if you want to keep them. Continue?'))) return;
+  const focused = document.activeElement === $('import') ? $('import') : null;
   const controls = [...document.querySelectorAll('.page input, .page textarea, .page select, .page button, #backup, #import')];
   const previouslyDisabled = controls.map((element) => element.disabled);
   controls.forEach((element) => { element.disabled = true; });
@@ -336,6 +356,7 @@ $('import').addEventListener('click', async () => {
       $('delete-draft').disabled = !currentDraft();
       setBusy(busy);
     }
+    restoreFocusIfLost(focused);
   }
 });
 
