@@ -1,0 +1,21 @@
+{
+  "name": "job-spec-lens",
+  "version": "0.1.0",
+  "description": "A local-first resume workbench for people targeting multiple roles.",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "test:desktop": "electron scripts/desktop-smoke.js"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0"
+  },
+  "engines": {
+    "node": ">=22 <26"
+  },
+  "allowScripts": {
+    "electron@45.7.0": true
+  }
+}
