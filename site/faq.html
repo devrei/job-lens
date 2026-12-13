@@ -22,9 +22,9 @@
   <main id="top">
     <section class="page-hero faq-hero">
       <div class="wrap faq-intro">
-        <p class="eyebrow"><span class="dot"></span> GOOD TO KNOW</p>
-        <h1>Questions?<br><em>Let’s talk details.</em></h1>
-        <p class="page-intro">The practical things to know before you make this workspace your own.</p>
+        <p class="eyebrow"><span class="dot"></span> FAQ</p>
+        <h1>Frequently asked<br><em>questions.</em></h1>
+        <p class="page-intro">Setup, privacy, and how the app works.</p>
       </div>
     </section>
 
@@ -39,21 +39,21 @@
         </aside>
         <div class="faq-groups">
           <section class="faq-group" id="getting-started">
-            <p class="eyebrow">01 / THE BASICS</p>
+            <p class="eyebrow">01 / SETUP</p>
             <h2>Getting started</h2>
             <details><summary>What is Job Lens?</summary><div><p>A local-first desktop prototype for keeping one career profile, creating resume drafts for different target positions, comparing pasted job postings, and tracking your search.</p></div></details>
             <details><summary>Can I download the app?</summary><div><p>There isn’t a packaged installer or public source link on this site yet. If you have a copy of the project, it can currently be <a href="index.html#get-started">run from source</a> with Node.js and npm. The prototype has been tested on macOS; other platforms have not been verified.</p></div></details>
             <details><summary>Do I need Ollama?</summary><div><p><strong>All AI features require Ollama and an installed model.</strong> That includes position suggestions, resume generation, job-detail extraction, and target comparison. You can still enter a profile, write drafts, and track jobs manually without it.</p><p>See the <a href="index.html#get-started">setup steps</a> for installing and selecting a model.</p></div></details>
           </section>
           <section class="faq-group" id="privacy-data">
-            <p class="eyebrow">02 / YOUR INFORMATION</p>
+            <p class="eyebrow">02 / PRIVACY</p>
             <h2>Privacy &amp; data</h2>
             <details><summary>Where is my information stored?</summary><div><p>The profile, drafts, and working posting are stored in Electron’s local browser storage. Saved jobs and tracking are stored in a SQLite database in the app’s user-data directory. <strong>Neither is encrypted by the app.</strong> Protect your device and any exports.</p></div></details>
             <details><summary>What information is sent to Ollama?</summary><div><p>Only when you request an AI feature, the app sends the inputs for that feature to the local Ollama server: your profile for position suggestions, profile and target for drafts, posting for extraction, or profile, targets, and posting for comparison. Refreshing the model list sends no profile or job text.</p><p>Ollama, the installed model, and your machine are part of your trust boundary. Review their settings separately. See the <a href="technology.html#ai">data-flow details</a>.</p></div></details>
             <details><summary>Can I back up or export my work?</summary><div><p>Yes. Export a resume as Markdown or export a JSON workspace backup that includes saved jobs. These files are not encrypted. Importing a backup replaces the current workspace and, if the backup contains saved jobs, the job library.</p></div></details>
           </section>
           <section class="faq-group" id="using-the-app">
-            <p class="eyebrow">03 / THE WORKFLOW</p>
+            <p class="eyebrow">03 / USING THE APP</p>
             <h2>Using the app</h2>
             <details><summary>Does the app scrape job sites or apply for me?</summary><div><p>No. You paste job-post text and can save a URL for reference; the app does not fetch postings from that URL. It does not submit applications. You explicitly confirm when you have applied.</p></div></details>
             <details><summary>Can I trust the AI’s suggestions?</summary><div><p>Review every suggestion, draft, interpretation, and quote. The app checks cited text against your inputs, but a real quote does not guarantee a correct interpretation. Match and confidence labels are subjective, not predictions of hiring success.</p></div></details>
@@ -65,11 +65,11 @@
       </div>
     </div>
     <section class="faq-next">
-      <div class="wrap faq-next-inner"><div><p class="eyebrow">READY TO EXPLORE?</p><h2>Your next step is yours.</h2></div><a class="button button-dark" href="index.html#get-started">See setup instructions <span aria-hidden="true">↗</span></a></div>
+      <div class="wrap faq-next-inner"><div><p class="eyebrow">TRY IT</p><h2>Set it up from source.</h2></div><a class="button button-dark" href="index.html#get-started">See setup instructions <span aria-hidden="true">↗</span></a></div>
     </section>
   </main>
   <footer class="site-footer">
-    <div class="wrap footer-inner"><a class="brand footer-brand" href="index.html"><span class="brand-icon" aria-hidden="true">J</span><span>job <strong>lens.</strong></span></a><p>A local-first career workbench. Built for the many directions ahead.</p><div class="footer-links"><a href="technology.html">Technology</a><a href="faq.html" aria-current="page">FAQ</a><a href="#top">Back to top ↑</a></div></div>
+    <div class="wrap footer-inner"><a class="brand footer-brand" href="index.html"><span class="brand-icon" aria-hidden="true">J</span><span>job <strong>lens.</strong></span></a><p>A desktop prototype for resume drafts and job tracking with a local model.</p><div class="footer-links"><a href="technology.html">Technology</a><a href="faq.html" aria-current="page">FAQ</a><a href="#top">Back to top ↑</a></div></div>
   </footer>
 </body>
 </html>
