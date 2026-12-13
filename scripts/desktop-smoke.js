@@ -476,6 +476,10 @@ app.whenReady().then(async () => {
     });
   })()`);
   for (const entry of footer) assert.equal(entry.actual, entry.expected, entry.locale);
+  fs.writeFileSync(backupPath, Buffer.alloc(20_000_000, 0x20));
+  assert.equal(await window.webContents.executeJavaScript('(async () => (await window.desktop.importBackup()).length)()'), 20_000_000);
+  fs.truncateSync(backupPath, 20_000_001);
+  await assert.rejects(window.webContents.executeJavaScript('window.desktop.importBackup()'), /20 MB limit/);
   if (process.env.TEST_OLLAMA_MODELS === '1') {
     const selection = await window.webContents.executeJavaScript(`(async () => {
       document.getElementById('refresh-models').click();

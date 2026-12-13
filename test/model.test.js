@@ -20,7 +20,7 @@ const valid = {
 function fakeModel(result, inspect = () => {}) {
   return async (url, options) => {
     inspect(url, JSON.parse(options.body));
-    return { ok: true, json: async () => ({ response: JSON.stringify(result) }) };
+    return Response.json({ response: JSON.stringify(result) });
   };
 }
 
@@ -111,11 +111,12 @@ test('model picker lists distinct installed models from local Ollama', async () 
   const models = await listModels(async (url, options) => {
     assert.equal(url, 'http://127.0.0.1:11434/api/tags');
     assert.equal(options.body, undefined);
-    return { ok: true, json: async () => ({ models: [{ name: 'z:latest' }, { name: 'a:latest' }, { name: 'z:latest' }] }) };
+    return Response.json({ models: [{ name: 'z:latest' }, { name: 'a:latest' }, { name: 'z:latest' }] });
   });
   assert.deepEqual(models, ['a:latest', 'z:latest']);
-  assert.deepEqual(await listModels(async () => ({ ok: true, json: async () => ({ models: [] }) })), []);
-  await assert.rejects(listModels(async () => ({ ok: true, json: async () => ({ models: [{}] }) })), /invalid model list/);
+  assert.deepEqual(await listModels(async () => Response.json({ models: [] })), []);
+  await assert.rejects(listModels(async () => Response.json({ models: [{}] })), /invalid model list/);
+  await assert.rejects(listModels(async () => Response.json({ models: Array(1001).fill({ name: 'example' }) })), /invalid model list/);
   await assert.rejects(listModels(async () => { throw new Error('offline'); }), /Could not reach local Ollama/);
 });
 
@@ -124,5 +125,68 @@ test('invalid input, model output and Ollama failures are surfaced', async () =>
   await assert.rejects(generateDraft({ model: 'example', profile, target: targets[0] }, fakeModel({ markdown: '' })), /invalid resume/);
   await assert.rejects(compareTargets({ model: 'example', profile, job, targets: [] }), /1 and 12/);
   await assert.rejects(generateDraft({ model: 'example', profile, target: targets[0] },
-    async () => ({ ok: false, status: 404, text: async () => 'model not found' })), /model not found/);
+    async () => new Response('model not found', { status: 404 })), /model not found/);
+});
+
+test('model requests enforce input and comparison output limits', async () => {
+  const neverFetch = async () => { throw new Error('Unexpected request'); };
+  await assert.rejects(generateDraft({ model: 'example', profile: 'x'.repeat(50001), target: targets[0] }, neverFetch), /50000 characters/);
+  await assert.rejects(compareTargets({ model: 'example', profile, job, targets: Array(13).fill('Role') }, neverFetch), /1 and 12/);
+  await assert.rejects(compareTargets({ model: 'example', profile, job, targets: ['Role', 'role'] }, neverFetch), /distinct/);
+  const atLimit = structuredClone(valid);
+  atLimit.assessments[0].summary = 'x'.repeat(4000);
+  assert.deepEqual(await compareTargets({ model: 'example', profile, job, targets }, fakeModel(atLimit)), atLimit);
+  const tooLong = structuredClone(atLimit);
+  tooLong.assessments[0].summary += 'x';
+  await assert.rejects(compareTargets({ model: 'example', profile, job, targets }, fakeModel(tooLong)), /invalid assessment/);
+  const tooMany = structuredClone(valid);
+  tooMany.assessments[0].evidence = Array(41).fill(valid.assessments[0].evidence[0]);
+  await assert.rejects(compareTargets({ model: 'example', profile, job, targets }, fakeModel(tooMany)), /invalid assessment/);
+});
+
+test('comparison accepts boundary-sized citations and rejects oversized fields', async () => {
+  const profileText = 'p'.repeat(2001);
+  const jobText = 'j'.repeat(2001);
+  const evidence = { job_quote: jobText.slice(0, 2000), profile_quote: profileText.slice(0, 2000) };
+  const gap = { job_quote: jobText.slice(0, 2000), note: 'n'.repeat(4000) };
+  const boundary = {
+    recommended_target: 'Role', recommendation_reason: 'r'.repeat(4000),
+    assessments: [{ target: 'Role', match: 'mixed', confidence: 'medium', summary: 's'.repeat(4000),
+      evidence: Array(40).fill(evidence), gaps: Array(40).fill(gap) }]
+  };
+  const input = { model: 'example', profile: profileText, job: jobText, targets: ['Role'] };
+  assert.deepEqual(await compareTargets(input, fakeModel(boundary)), boundary);
+  const changes = [
+    [(result) => { result.recommendation_reason += 'r'; }, /invalid recommendation/],
+    [(result) => { result.assessments[0].evidence.push(evidence); }, /invalid assessment/],
+    [(result) => { result.assessments[0].gaps.push(gap); }, /invalid assessment/],
+    [(result) => { result.assessments[0].evidence[0].job_quote = jobText; }, /not found/],
+    [(result) => { result.assessments[0].evidence[0].profile_quote = profileText; }, /not found/],
+    [(result) => { result.assessments[0].gaps[0].job_quote = jobText; }, /without a valid/],
+    [(result) => { result.assessments[0].gaps[0].note += 'n'; }, /without a valid/]
+  ];
+  for (const [change, message] of changes) {
+    const oversized = structuredClone(boundary);
+    change(oversized);
+    await assert.rejects(compareTargets(input, fakeModel(oversized)), message);
+  }
+});
+
+test('Ollama responses are capped by bytes while reading the stream', async () => {
+  const prefix = '{"models":[],"padding":"';
+  const suffix = '"}';
+  const atLimit = prefix + 'x'.repeat(2_000_000 - prefix.length - suffix.length) + suffix;
+  assert.deepEqual(await listModels(async () => new Response(atLimit)), []);
+  let canceled = false;
+  let chunks = 0;
+  const stream = new ReadableStream({
+    pull(controller) {
+      chunks++;
+      controller.enqueue(new Uint8Array(chunks === 1 ? 2_000_000 : 1));
+    },
+    cancel() { canceled = true; }
+  });
+  await assert.rejects(listModels(async () => new Response(stream)), /2 MB limit/);
+  assert.equal(canceled, true);
+  await assert.rejects(listModels(async () => new Response('not json')), /invalid JSON/);
 });

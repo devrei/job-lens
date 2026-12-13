@@ -4,6 +4,7 @@ const fs = require('node:fs/promises');
 const { generateDraft, compareTargets, suggestTargets, analyzeJob, listModels } = require('./model');
 const { createJobsStore } = require('./jobs-store');
 const demoData = require('./data/fictional-cases.json');
+const MAX_FILE_BYTES = 20_000_000;
 
 function createWindow() {
   const window = new BrowserWindow({
@@ -42,7 +43,7 @@ app.whenReady().then(() => {
   ipcMain.handle('jobs:replace', (_event, data) => jobs.replace(data));
   ipcMain.handle('demo:data', () => demoData);
   ipcMain.handle('file:save', async (_event, { content, kind }) => {
-    if (typeof content !== 'string' || Buffer.byteLength(content, 'utf8') > 20_000_000 ||
+    if (typeof content !== 'string' || Buffer.byteLength(content, 'utf8') > MAX_FILE_BYTES ||
         !['resume', 'backup'].includes(kind)) {
       throw new Error('Invalid export data.');
     }
@@ -63,9 +64,23 @@ app.whenReady().then(() => {
       filters: [{ name: 'JSON', extensions: ['json'] }]
     });
     if (result.canceled || !result.filePaths[0]) return null;
-    const stat = await fs.stat(result.filePaths[0]);
-    if (stat.size > 20_000_000) throw new Error('Backup exceeds the 20 MB limit.');
-    return fs.readFile(result.filePaths[0], 'utf8');
+    const file = await fs.open(result.filePaths[0], 'r');
+    try {
+      const stat = await file.stat();
+      if (!stat.isFile()) throw new Error('Choose a regular backup file.');
+      if (stat.size > MAX_FILE_BYTES) throw new Error('Backup exceeds the 20 MB limit.');
+      const buffer = Buffer.allocUnsafe(MAX_FILE_BYTES + 1);
+      let size = 0;
+      while (size < buffer.length) {
+        const { bytesRead } = await file.read(buffer, size, buffer.length - size, null);
+        if (!bytesRead) break;
+        size += bytesRead;
+      }
+      if (size > MAX_FILE_BYTES) throw new Error('Backup exceeds the 20 MB limit.');
+      return buffer.toString('utf8', 0, size);
+    } finally {
+      await file.close();
+    }
   });
 
   createWindow();

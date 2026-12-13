@@ -36,6 +36,8 @@ Use Tab and Shift+Tab to move between controls and Enter or Space to activate bu
 
 Generated suggestions, drafts, and assessments require human review. The model may invent or misinterpret facts despite the instructions. Extracted details and their quotes are based only on the pasted posting; the model may miss information and a real quote does not guarantee a correct interpretation. Dates are preserved as written in the extraction and must be entered separately for the calendar; relative dates are not guessed. An applicant count is included only when explicitly stated, not inferred from clicks. The analysis timestamp records when it was extracted, not when the count was originally observed. Match labels and model-reported confidence are subjective, uncalibrated judgments—not hiring probabilities. Suggestions and comparison output are temporary; added targets, the working profile and posting, drafts, and explicitly saved jobs are kept.
 
+Input limits include 50,000 UTF-16 code units each for the profile and job posting, 150 per target position, and 100,000 per resume draft. Ollama HTTP responses are limited to 2,000,000 bytes and model discovery to 1,000 entries; comparison explanations, citations, and list lengths are also bounded. Backup imports and file exports are limited to 20,000,000 bytes. Oversized responses and files are rejected rather than truncated.
+
 ## Fictional examples
 
 The app's example selector loads a fictional profile, its target positions, and a fictional job posting. Confirming replaces those three fields but preserves saved drafts. Export a backup first if you need to keep your current profile or posting.

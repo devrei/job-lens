@@ -1,6 +1,7 @@
 const OLLAMA_URL = 'http://127.0.0.1:11434/api/generate';
 const OLLAMA_MODELS_URL = 'http://127.0.0.1:11434/api/tags';
 const MAX_INPUT = 50000;
+const MAX_RESPONSE_BYTES = 2_000_000;
 const OUTPUT_LANGUAGES = Object.freeze({
   en: 'English', 'es-MX': 'Mexican Spanish', 'fil-PH': 'Filipino (Tagalog)',
   'ko-KR': 'Korean', 'hi-IN': 'Hindi', 'zh-CN': 'Simplified Chinese', 'ja-JP': 'Japanese'
@@ -22,13 +23,40 @@ async function listModels(fetcher = fetch) {
     throw new Error(`Could not reach local Ollama at 127.0.0.1:11434: ${error.message}`);
   }
   if (!response.ok) throw new Error(`Ollama returned ${response.status} while listing models.`);
-  const result = await response.json();
-  if (!result || !Array.isArray(result.models) || !result.models.every(
+  const result = await readJsonResponse(response);
+  if (!result || !Array.isArray(result.models) || result.models.length > 1000 || !result.models.every(
     (model) => model && typeof model.name === 'string' && model.name.trim() && model.name.length <= 120
   )) {
     throw new Error('Ollama returned an invalid model list.');
   }
   return [...new Set(result.models.map((model) => model.name))].sort();
+}
+
+async function readResponseText(response) {
+  const reader = response.body?.getReader();
+  if (!reader) return '';
+  const chunks = [];
+  let size = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_RESPONSE_BYTES) {
+      await reader.cancel();
+      throw new Error('Ollama response exceeds the 2 MB limit.');
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks, size).toString('utf8');
+}
+
+async function readJsonResponse(response) {
+  const body = await readResponseText(response);
+  try {
+    return JSON.parse(body);
+  } catch {
+    throw new Error('Ollama returned invalid JSON.');
+  }
 }
 
 function text(value, name, max = MAX_INPUT) {
@@ -42,8 +70,7 @@ function prepare(input) {
   if (!input || typeof input !== 'object') throw new Error('Invalid request.');
   return {
     model: text(input.model, 'Model', 120),
-    profile: text(input.profile, 'Career profile'),
-    targets: Array.isArray(input.targets) ? input.targets.map((target) => text(target, 'Target position', 150)) : []
+    profile: text(input.profile, 'Career profile')
   };
 }
 
@@ -66,10 +93,10 @@ async function askModel(model, instruction, data, fetcher = fetch, language = ''
     throw new Error(`Could not reach local Ollama at 127.0.0.1:11434: ${error.message}`);
   }
   if (!response.ok) {
-    const body = await response.text();
+    const body = await readResponseText(response);
     throw new Error(`Ollama returned ${response.status}: ${body.slice(0, 500)}`);
   }
-  const result = await response.json();
+  const result = await readJsonResponse(response);
   try {
     return JSON.parse(result.response);
   } catch {
@@ -164,7 +191,7 @@ function validateComparison(result, targets, profile, job) {
     throw new Error('The model did not return one assessment for each target. Try again.');
   }
   if (!(result.recommended_target === null || targets.includes(result.recommended_target)) ||
-      typeof result.recommendation_reason !== 'string' || !result.recommendation_reason.trim()) {
+      typeof result.recommendation_reason !== 'string' || !result.recommendation_reason.trim() || result.recommendation_reason.length > 4000) {
     throw new Error('The model returned an invalid recommendation. Try again.');
   }
   const seen = new Set();
@@ -172,18 +199,22 @@ function validateComparison(result, targets, profile, job) {
     if (!item || !targets.includes(item.target) || seen.has(item.target) ||
         !['strong', 'mixed', 'limited', 'unclear'].includes(item.match) ||
         !['high', 'medium', 'low'].includes(item.confidence) ||
-        typeof item.summary !== 'string' || !item.summary.trim() ||
-        !Array.isArray(item.evidence) || !Array.isArray(item.gaps)) {
+        typeof item.summary !== 'string' || !item.summary.trim() || item.summary.length > 4000 ||
+        !Array.isArray(item.evidence) || item.evidence.length > 40 ||
+        !Array.isArray(item.gaps) || item.gaps.length > 40) {
       throw new Error('The model returned an invalid assessment. Try again.');
     }
     seen.add(item.target);
     for (const evidence of item.evidence) {
-      if (!evidence || !quoteIn(evidence.job_quote, job) || !quoteIn(evidence.profile_quote, profile)) {
+      if (!evidence || typeof evidence.job_quote !== 'string' || evidence.job_quote.length > 2000 ||
+          typeof evidence.profile_quote !== 'string' || evidence.profile_quote.length > 2000 ||
+          !quoteIn(evidence.job_quote, job) || !quoteIn(evidence.profile_quote, profile)) {
         throw new Error('The model cited text not found in the job posting or profile. Try again.');
       }
     }
     for (const gap of item.gaps) {
-      if (!gap || !quoteIn(gap.job_quote, job) || typeof gap.note !== 'string' || !gap.note.trim()) {
+      if (!gap || typeof gap.job_quote !== 'string' || gap.job_quote.length > 2000 ||
+          !quoteIn(gap.job_quote, job) || typeof gap.note !== 'string' || !gap.note.trim() || gap.note.length > 4000) {
         throw new Error('The model returned a gap without a valid job-posting citation. Try again.');
       }
     }
@@ -192,9 +223,13 @@ function validateComparison(result, targets, profile, job) {
 }
 
 async function compareTargets(input, fetcher) {
-  const { model, profile, targets } = prepare(input);
+  const { model, profile } = prepare(input);
   const job = text(input.job, 'Job posting');
-  if (!targets.length || targets.length > 12 || new Set(targets).size !== targets.length) {
+  if (!Array.isArray(input.targets) || !input.targets.length || input.targets.length > 12) {
+    throw new Error('Add between 1 and 12 distinct target positions.');
+  }
+  const targets = input.targets.map((target) => text(target, 'Target position', 150));
+  if (new Set(targets.map((target) => target.toLocaleLowerCase())).size !== targets.length) {
     throw new Error('Add between 1 and 12 distinct target positions.');
   }
   const result = await askModel(model,
