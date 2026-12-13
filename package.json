@@ -2,6 +2,7 @@
   "name": "job-lens",
   "version": "0.1.0",
   "description": "A local-first resume workbench for people targeting multiple roles.",
+  "license": "MIT",
   "private": true,
   "main": "main.js",
   "scripts": {
