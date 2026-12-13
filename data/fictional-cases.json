@@ -1,0 +1,79 @@
+{
+  "description": "Entirely fictional profiles and job postings created for this prototype. Suggested assessments are initial examples, not human-validated ground truth.",
+  "profiles": [
+    {
+      "id": "p-educator",
+      "name": "Mina Vale",
+      "profile": "Mina Vale\nCareer interests: instructional design and learning facilitation.\n2020-2025: Adult literacy instructor at fictional Harbor Learning Center. Designed reading lessons for adult learners, taught small groups, adapted materials for different reading levels, and gathered learner feedback.\n2017-2020: Training assistant at fictional Lantern Library. Scheduled workshops and maintained facilitator guides.\nEducation: BA in English. Completed a certificate in adult learning in 2019.\nTools: Google Slides, spreadsheets, and basic video editing. No learning management system or programming experience is stated.",
+      "targets": ["Instructional Designer", "Learning Facilitator"]
+    },
+    {
+      "id": "p-horticulture",
+      "name": "Nico Rowan",
+      "profile": "Nico Rowan\nCareer interests: greenhouse operations and environmental education.\n2021-2025: Greenhouse technician at fictional Willowglass Gardens. Propagated native plants, monitored irrigation and greenhouse temperatures, recorded plant health, and coordinated weekly volunteer planting days.\n2018-2021: Visitor program assistant at fictional Cedar Conservatory. Guided school groups on plant walks and prepared educational signs.\nEducation: Associate degree in horticulture.\nSkills: seed propagation, irrigation checks, plant identification, and public speaking. No pesticide applicator license is stated.",
+      "targets": ["Greenhouse Technician", "Environmental Educator"]
+    },
+    {
+      "id": "p-library",
+      "name": "Talia Finch",
+      "profile": "Talia Finch\nCareer interests: collections support and community events.\n2020-2025: Library assistant at fictional Meadow Library. Cataloged donated books, maintained circulation records, assisted visitors, and organized monthly reading events.\n2017-2020: Community center receptionist at fictional Brook Center. Scheduled meeting rooms and answered visitor questions.\nEducation: BA in history.\nSkills: cataloging software, event scheduling, and public service. No Master of Library Science or grant-writing experience is stated.",
+      "targets": ["Library Collections Assistant", "Community Events Coordinator"]
+    },
+    {
+      "id": "p-logistics",
+      "name": "Devon Marsh",
+      "profile": "Devon Marsh\nCareer interests: inventory coordination and purchasing support.\n2019-2025: Warehouse inventory clerk at fictional Pineway Supply. Counted stock, reconciled inventory discrepancies in spreadsheets, prepared receiving records, and communicated delivery issues to suppliers.\n2016-2019: Store associate at fictional Hilltop Market. Restocked shelves and helped process customer returns.\nEducation: High school diploma and a 2022 certificate in inventory fundamentals.\nSkills: cycle counts, spreadsheets, receiving records, and supplier communication. No contract negotiation or forklift certification is stated.",
+      "targets": ["Inventory Coordinator", "Purchasing Assistant"]
+    },
+    {
+      "id": "p-clinical",
+      "name": "Ari Solis",
+      "profile": "Ari Solis\nCareer interests: patient education and clinic coordination.\n2021-2025: Medical assistant at fictional Northlight Clinic. Scheduled patient appointments, prepared visit paperwork, explained clinician-approved follow-up instructions, and maintained appointment records.\n2018-2021: Front desk associate at fictional Maple Health Center. Managed appointment reminders and supported patient check-in.\nEducation: Medical assistant certificate, 2018.\nSkills: appointment scheduling, patient communication, and electronic health records. No nursing license or staff management experience is stated.",
+      "targets": ["Patient Education Assistant", "Clinic Coordinator"]
+    }
+  ],
+  "jobs": [
+    {"id":"j-learning-design","title":"Adult Learning Content Designer","text":"Fictional employer: Tideway Learning Cooperative\nRole: Adult Learning Content Designer\nCreate reading lessons and facilitator guides for adults. Adapt materials for different reading levels and use learner feedback to revise them. Experience with adult education is required; learning management system experience is preferred. Remote, part-time. Pay: $32-$38 per hour."},
+    {"id":"j-learning-facilitator","title":"Community Workshop Facilitator","text":"Fictional employer: Open Door Workshops\nRole: Community Workshop Facilitator\nLead small-group learning sessions for adults, adjust instruction to learners' needs, and collect feedback. Applicants should have experience teaching adult learners. Workshop materials are provided. On-site two days a week. Pay: $30 per hour."},
+    {"id":"j-learning-lead","title":"Learning Technology Lead","text":"Fictional employer: Pine Lantern Institute\nRole: Learning Technology Lead\nBuild and administer a learning management system, write integrations in Python, and supervise a team of content designers. Adult learning experience is helpful. Full time; hybrid schedule. Pay not stated."},
+    {"id":"j-learning-unclear","title":"Learning Programs Associate","text":"Fictional employer: Fern Education Group\nRole: Learning Programs Associate\nSupport adult learning programs and collaborate with colleagues. Responsibilities, tools, schedule, and pay will be discussed during interviews."},
+    {"id":"j-greenhouse","title":"Native Plant Greenhouse Technician","text":"Fictional employer: Mossbank Nursery\nRole: Native Plant Greenhouse Technician\nPropagate native plants, check irrigation and greenhouse temperatures, and maintain plant health logs. Prior greenhouse experience required. Full time, on-site. Pay: $24-$28 per hour."},
+    {"id":"j-educator","title":"Garden Education Guide","text":"Fictional employer: Blue Heron Garden\nRole: Garden Education Guide\nLead school groups on plant walks and prepare educational signs about native habitats. Experience explaining plant topics to visitors is required. Seasonal, on-site. Pay: $25 per hour."},
+    {"id":"j-pesticide","title":"Commercial Greenhouse Supervisor","text":"Fictional employer: Orchardline Growers\nRole: Commercial Greenhouse Supervisor\nSupervise a commercial crop team and apply pesticides. An active pesticide applicator license and prior staff supervision are required. Greenhouse experience is helpful. On-site; pay not stated."},
+    {"id":"j-conservation-unclear","title":"Conservation Program Associate","text":"Fictional employer: Silverfern Foundation\nRole: Conservation Program Associate\nSupport conservation programs involving plants and community members. Specific duties, qualifications, compensation, and location are not specified."},
+    {"id":"j-collections","title":"Library Cataloging Assistant","text":"Fictional employer: Alder County Library\nRole: Library Cataloging Assistant\nCatalog donated books, maintain circulation records, and assist visitors with locating materials. Prior experience using cataloging software is required. Part time, on-site. Pay: $22-$26 per hour."},
+    {"id":"j-events","title":"Neighborhood Programs Coordinator","text":"Fictional employer: Orchard Community House\nRole: Neighborhood Programs Coordinator\nSchedule public reading events and meeting rooms, coordinate with visitors, and keep an events calendar. Experience organizing community activities is required. Hybrid, full time. Pay: $52,000-$60,000 annually."},
+    {"id":"j-librarian","title":"Research Librarian and Grants Lead","text":"Fictional employer: Marigold Research Institute\nRole: Research Librarian and Grants Lead\nLead research collections and write grant proposals. A Master of Library Science and prior grant-writing experience are required. Cataloging experience is preferred. On-site; salary not stated."},
+    {"id":"j-library-unclear","title":"Public Programs Assistant","text":"Fictional employer: Mossbridge Cultural Center\nRole: Public Programs Assistant\nSupport the center's collection and public programs. The balance of collection work and events will be determined later. Compensation and schedule are not stated."},
+    {"id":"j-inventory","title":"Stock Accuracy Coordinator","text":"Fictional employer: Baytrail Distribution\nRole: Stock Accuracy Coordinator\nConduct cycle counts, reconcile stock discrepancies, and maintain receiving records in spreadsheets. Experience with inventory records is required. On-site, full time. Pay: $23-$27 per hour."},
+    {"id":"j-purchasing","title":"Purchasing Support Assistant","text":"Fictional employer: Mapleline Goods\nRole: Purchasing Support Assistant\nPrepare receiving records, follow up with suppliers about delivery issues, and update order spreadsheets. Prior coordination with suppliers is required. Hybrid, full time. Pay: $48,000-$54,000 annually."},
+    {"id":"j-procurement-lead","title":"Procurement and Fleet Lead","text":"Fictional employer: Brookfield Warehouse\nRole: Procurement and Fleet Lead\nNegotiate supplier contracts, supervise purchasing staff, and operate forklifts. Contract negotiation experience and an active forklift certification are required. Full time, on-site. Pay not stated."},
+    {"id":"j-supply-unclear","title":"Supply Operations Associate","text":"Fictional employer: Greywood Supplies\nRole: Supply Operations Associate\nSupport receiving and supply operations. Specific duties and requirements are not provided. Location, schedule, and salary are not stated."},
+    {"id":"j-patient-education","title":"Patient Information Assistant","text":"Fictional employer: Riverbend Health Education\nRole: Patient Information Assistant\nExplain clinician-approved follow-up instructions to patients and help prepare accessible visit materials. Prior patient communication experience is required. On-site, part time. Pay: $25-$29 per hour."},
+    {"id":"j-clinic-coordination","title":"Clinic Scheduling Coordinator","text":"Fictional employer: Sunfield Clinic\nRole: Clinic Scheduling Coordinator\nSchedule appointments, maintain appointment records, and coordinate patient reminders. Experience with electronic health records and patient check-in is required. Full time, on-site. Pay: $50,000-$56,000 annually."},
+    {"id":"j-nursing-manager","title":"Registered Nurse Manager","text":"Fictional employer: Harborstone Medical Center\nRole: Registered Nurse Manager\nSupervise nursing staff and direct clinical care. An active registered nursing license and prior staff management experience are required. Full time, on-site. Pay not stated."},
+    {"id":"j-health-unclear","title":"Patient Services Associate","text":"Fictional employer: Lakeshore Health Center\nRole: Patient Services Associate\nSupport patients and clinic operations. Day-to-day duties, required qualifications, schedule, and compensation are not specified."}
+  ],
+  "cases": [
+    {"id":"c-01","profile_id":"p-educator","job_id":"j-learning-design","preferred_target":"Instructional Designer","rationale":"Lesson design and adapting materials are central; the profile does not state learning management system experience."},
+    {"id":"c-02","profile_id":"p-educator","job_id":"j-learning-facilitator","preferred_target":"Learning Facilitator","rationale":"The work centers on small-group teaching and adapting instruction; provided materials make facilitation more central than design."},
+    {"id":"c-03","profile_id":"p-educator","job_id":"j-learning-lead","preferred_target":null,"rationale":"Neither target is a clearly suitable starting point for the required technology and supervision; those skills are not demonstrated."},
+    {"id":"c-04","profile_id":"p-educator","job_id":"j-learning-unclear","preferred_target":null,"rationale":"The posting does not provide enough detail to distinguish design from facilitation."},
+    {"id":"c-05","profile_id":"p-horticulture","job_id":"j-greenhouse","preferred_target":"Greenhouse Technician","rationale":"Plant propagation, irrigation, temperature checks, and health records directly match the profile."},
+    {"id":"c-06","profile_id":"p-horticulture","job_id":"j-educator","preferred_target":"Environmental Educator","rationale":"The job emphasizes school-group plant walks and educational signs, both reflected in the profile."},
+    {"id":"c-07","profile_id":"p-horticulture","job_id":"j-pesticide","preferred_target":null,"rationale":"The profile has greenhouse experience but does not establish the required pesticide license or staff supervision."},
+    {"id":"c-08","profile_id":"p-horticulture","job_id":"j-conservation-unclear","preferred_target":null,"rationale":"Plant and community work could fit either target; the posting is too vague to choose."},
+    {"id":"c-09","profile_id":"p-library","job_id":"j-collections","preferred_target":"Library Collections Assistant","rationale":"Cataloging donations and maintaining circulation records align directly with the collections target."},
+    {"id":"c-10","profile_id":"p-library","job_id":"j-events","preferred_target":"Community Events Coordinator","rationale":"The profile describes reading events and meeting-room scheduling, central to this role."},
+    {"id":"c-11","profile_id":"p-library","job_id":"j-librarian","preferred_target":null,"rationale":"Cataloging is relevant, but the stated degree and grant-writing requirements are not demonstrated."},
+    {"id":"c-12","profile_id":"p-library","job_id":"j-library-unclear","preferred_target":null,"rationale":"Both collections and public programs are mentioned without enough detail to choose between the targets."},
+    {"id":"c-13","profile_id":"p-logistics","job_id":"j-inventory","preferred_target":"Inventory Coordinator","rationale":"Cycle counts and reconciliation are direct matches to the inventory experience."},
+    {"id":"c-14","profile_id":"p-logistics","job_id":"j-purchasing","preferred_target":"Purchasing Assistant","rationale":"Supplier follow-up and receiving records are closest to the purchasing-support target."},
+    {"id":"c-15","profile_id":"p-logistics","job_id":"j-procurement-lead","preferred_target":null,"rationale":"The profile does not demonstrate contract negotiation, staff supervision, or forklift certification."},
+    {"id":"c-16","profile_id":"p-logistics","job_id":"j-supply-unclear","preferred_target":null,"rationale":"The duties are too vague to distinguish inventory coordination from purchasing support."},
+    {"id":"c-17","profile_id":"p-clinical","job_id":"j-patient-education","preferred_target":"Patient Education Assistant","rationale":"Explaining clinician-approved follow-up instructions is directly stated in the profile."},
+    {"id":"c-18","profile_id":"p-clinical","job_id":"j-clinic-coordination","preferred_target":"Clinic Coordinator","rationale":"Scheduling, records, reminders, and check-in align with clinic coordination."},
+    {"id":"c-19","profile_id":"p-clinical","job_id":"j-nursing-manager","preferred_target":null,"rationale":"The profile does not demonstrate the required nursing license or staff management."},
+    {"id":"c-20","profile_id":"p-clinical","job_id":"j-health-unclear","preferred_target":null,"rationale":"The posting is too vague to distinguish patient education from clinic coordination."}
+  ]
+}
