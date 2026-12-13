@@ -57,6 +57,8 @@ npm run test:desktop
 
 The desktop smoke test uses synthetic data and a temporary Electron profile. The prototype has no resume PDF export, profile file import, automated job collection, or application submission. It is not a hiring decision system.
 
+The renderer's `public/app.js` coordinates workspace state and feature modules: `positions.js` handles targets and suggestions, `resumes.js` manages drafts, `jobs-view.js` manages the job library, `tracking.js` handles application dates and status, `comparison.js` displays job comparisons, and `insights-view.js` renders analytics and the calendar. The separate `insights.js` and `settings.js` contain calculations and formatting; `translations.js` contains bundled UI text.
+
 To additionally check model discovery against a running local Ollama server with at least one installed model, run `TEST_OLLAMA_MODELS=1 npm run test:desktop`.
 
 ## Job-post sourcing

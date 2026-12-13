@@ -11,6 +11,8 @@ app.on('browser-window-created', (_event, window) => window.hide());
 dialog.showSaveDialog = async () => ({ canceled: false, filePath: backupPath });
 dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [backupPath] });
 let lastSuggestedInput;
+let lastDraftInput;
+let lastComparisonInput;
 require('../model').suggestTargets = async (input) => {
   lastSuggestedInput = input;
   await new Promise((resolve) => setTimeout(resolve, 75));
@@ -18,6 +20,23 @@ require('../model').suggestTargets = async (input) => {
     { title: 'Learning Facilitator', reason: 'Adult instruction.', profile_quote: 'adult learners' },
     { title: 'Workshop Facilitator', reason: 'Adult instruction.', profile_quote: 'adult learners' }
   ];
+};
+require('../model').generateDraft = async (input) => {
+  lastDraftInput = input;
+  await new Promise((resolve) => setTimeout(resolve, 75));
+  return '# Generated synthetic resume';
+};
+require('../model').compareTargets = async (input) => {
+  lastComparisonInput = input;
+  await new Promise((resolve) => setTimeout(resolve, 75));
+  return {
+    recommended_target: input.targets[0],
+    recommendation_reason: 'Synthetic comparison.',
+    assessments: input.targets.map((target) => ({
+      target, match: 'mixed', confidence: 'medium', summary: 'Synthetic evidence.',
+      evidence: [], gaps: []
+    }))
+  };
 };
 require('../model').analyzeJob = async () => ({
   company: { value: 'Demo Workshop', quote: 'Demo Workshop' },
@@ -122,6 +141,64 @@ app.whenReady().then(async () => {
   await new Promise((resolve) => window.webContents.once('did-finish-load', resolve));
   const savedTargets = await window.webContents.executeJavaScript("[...document.querySelectorAll('#target-list li span')].map(item => item.textContent)");
   assert.deepEqual(savedTargets, suggestions.targets);
+  const generated = await window.webContents.executeJavaScript(`(async () => {
+    const profile = document.getElementById('profile');
+    const button = document.getElementById('generate');
+    const original = profile.value;
+    const before = document.getElementById('draft-select').options.length;
+    const wait = async () => {
+      for (let attempt = 0; attempt < 100 && button.disabled; attempt++) await new Promise(resolve => setTimeout(resolve, 20));
+      if (button.disabled) throw new Error('Draft generation did not complete');
+    };
+    button.click();
+    profile.value += ' Changed.';
+    profile.dispatchEvent(new Event('input'));
+    await wait();
+    const stale = document.getElementById('status').textContent;
+    const afterStale = document.getElementById('draft-select').options.length;
+    profile.value = original;
+    profile.dispatchEvent(new Event('input'));
+    button.click();
+    await wait();
+    return { before, afterStale, stale, content: document.getElementById('draft-content').value, target: document.getElementById('draft-target').value };
+  })()`);
+  assert.equal(generated.afterStale, generated.before);
+  assert.match(generated.stale, /changed while generating/);
+  assert.equal(generated.content, '# Generated synthetic resume');
+  assert.equal(lastDraftInput.target, generated.target);
+  const comparison = await window.webContents.executeJavaScript(`(async () => {
+    const job = document.getElementById('job');
+    const button = document.getElementById('compare');
+    const original = job.value;
+    const wait = async () => {
+      for (let attempt = 0; attempt < 100 && button.disabled; attempt++) await new Promise(resolve => setTimeout(resolve, 20));
+      if (button.disabled) throw new Error('Comparison did not complete');
+    };
+    button.click();
+    job.value += ' Changed.';
+    job.dispatchEvent(new Event('input'));
+    await wait();
+    const stale = document.getElementById('status').textContent;
+    const staleCards = document.querySelectorAll('#results .result-card').length;
+    job.value = original;
+    job.dispatchEvent(new Event('input'));
+    button.click();
+    await wait();
+    const before = document.getElementById('results').textContent;
+    const language = document.getElementById('setting-language');
+    language.value = 'es-MX';
+    language.dispatchEvent(new Event('change'));
+    const translated = document.getElementById('results').textContent;
+    language.value = 'en';
+    language.dispatchEvent(new Event('change'));
+    return { stale, staleCards, before, translated };
+  })()`);
+  assert.match(comparison.stale, /Inputs changed while comparing/);
+  assert.equal(comparison.staleCards, 0);
+  assert.match(comparison.before, /Synthetic comparison/);
+  assert.match(comparison.translated, /Synthetic comparison/);
+  assert.notEqual(comparison.translated, comparison.before);
+  assert.deepEqual(lastComparisonInput.targets, savedTargets);
   const savedJob = await window.webContents.executeJavaScript(`(async () => {
     const fill = (id, value) => {
       const input = document.getElementById(id);
