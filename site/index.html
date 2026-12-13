@@ -97,14 +97,16 @@
         <div>
           <p class="eyebrow">GET STARTED</p>
           <h2>Run it<br><em>from source.</em></h2>
-          <p class="setup-intro">Job Lens is a prototype that currently runs from source. An installer and public source link aren’t available here yet.</p>
+          <p class="setup-intro">Job Lens is a prototype that runs from source; there is no installer yet. The source is on <a href="https://github.com/devrei/job-lens">GitHub</a>.</p>
           <div class="setup-callout"><span aria-hidden="true">✳</span><p><strong>AI features require Ollama.</strong> Install and run Ollama locally, then install and select a model. The app does not download one for you.</p></div>
           <p class="setup-note">Without Ollama, you can still enter your profile, write drafts, and track jobs manually.</p>
         </div>
         <div class="setup-card">
           <div class="setup-card-header"><span>RUN FROM SOURCE</span><span>01 — 03</span></div>
           <div class="setup-step"><span>01</span><div><h3>Get the prerequisites</h3><p>Install <a href="https://nodejs.org/">Node.js</a> 22–25 and npm. The prototype has been tested on macOS.</p></div></div>
-          <div class="setup-step"><span>02</span><div><h3>Start the desktop app</h3><p>From your copy of the project directory:</p><pre><code>npm install
+          <div class="setup-step"><span>02</span><div><h3>Start the desktop app</h3><p>Clone the repository and start the app:</p><pre><code>git clone https://github.com/devrei/job-lens.git
+cd job-lens
+npm install
 npm start</code></pre><p>If npm blocks Electron’s install script, allow it so the desktop runtime can be installed.</p></div></div>
           <div class="setup-step"><span>03</span><div><h3>Set up AI <small>OPTIONAL</small></h3><p>Install <a href="https://ollama.com/download">Ollama</a>. If it isn’t already running, start it:</p><pre><code>ollama serve</code></pre><p>Keep it running, then pull a model in another terminal:</p><pre><code>ollama pull llama3.2</code></pre><p>Use Refresh in the app to select an installed model. AI features work only after Ollama and a model are set up.</p></div></div>
         </div>
